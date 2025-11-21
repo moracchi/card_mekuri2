@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>昭島国際法務PFI 忘年会</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- フォント変更: ポップで楽しい「Mochiy Pop One」を導入 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <!-- 背景エフェクト (雪 & 流れ星) -->
+    <canvas id="background-canvas"></canvas>
+    <canvas id="confetti-canvas"></canvas>
+    
+    <!-- フラッシュ演出用 -->
+    <div id="flash-overlay"></div>
+
+    <!-- スタート画面 -->
+    <div id="start-screen" class="screen active">
+        <h1 class="main-title">昭島国際法務PFI<br>忘年会 抽選会</h1>
+        <p class="subtitle">★ 参加人数を選んでね ★</p>
+        <div class="selection-container">
+            <button class="select-btn" onclick="startGame(8)">８名</button>
+            <button class="select-btn" onclick="startGame(9)">９名</button>
+            <button class="select-btn" onclick="startGame(10)">１０名</button>
+        </div>
+    </div>
+
+    <!-- ゲームメイン画面 -->
+    <div id="game-screen" class="screen">
+        <header>
+            <h2>昭島国際法務PFI　忘年会</h2>
+        </header>
+
+        <div class="card-container">
+            <div class="card-grid" id="card-grid">
+                <!-- カードはJSで生成 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 結果表示モーダル -->
+    <div id="result-modal" class="modal">
+        <div class="burst-bg"></div>
+        <div class="modal-content">
+            <div id="result-rank"></div>
+            <div id="result-subtext"></div>
+        </div>
+    </div>
+
+    <!-- ドラムロール演出用 -->
+    <div id="drumroll-overlay">
+        <div class="heartbeat">抽選中...!!</div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
