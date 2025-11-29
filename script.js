@@ -116,17 +116,17 @@ for (let i = 0; i < 3; i++) shootingStars.push(new ShootingStar()); // 流れ星
 
 function animateBackground() {
     ctx.clearRect(0, 0, width, height);
-    
+
     particles.forEach(p => {
         p.update();
         p.draw();
     });
-    
+
     shootingStars.forEach(s => {
         s.update();
         s.draw();
     });
-    
+
     requestAnimationFrame(animateBackground);
 }
 animateBackground();
@@ -137,24 +137,29 @@ function startGame(selectedCount) {
     totalCards = selectedCount;
     document.getElementById('start-screen').classList.remove('active');
     document.getElementById('game-screen').classList.add('active');
-    
+
     generateRiggedQueue(totalCards);
     generateCards(totalCards);
 }
 
 function generateRiggedQueue(count) {
-    let prizes = [];
-    for (let i = 1; i < 5; i++) prizes.push(prizeMaster[i]);
-    for (let i = 0; i < count - 5; i++) prizes.push(losePrize);
+    // 1. 確定で最後の2枚にするペアを作成 (1等 & ハズレ)
+    const finalPair = [prizeMaster[0], losePrize];
+    shuffleArray(finalPair);
 
-    shuffleArray(prizes);
+    // 2. それ以外のプールを作成 (2等〜5等 + 残りのハズレ)
+    let earlyPool = [];
+    // 2等〜5等を追加
+    for (let i = 1; i < 5; i++) earlyPool.push(prizeMaster[i]);
+    // 残りのハズレを追加 (総数 - 最後の2枚 - 2等〜5等の4枚)
+    const remainingLoses = count - 2 - 4;
+    for (let i = 0; i < remainingLoses; i++) earlyPool.push(losePrize);
 
-    const earlyGameCount = count - 2;
-    const earlyPrizes = prizes.slice(0, earlyGameCount);
-    const finalTwoCandidates = [ prizeMaster[0], prizes[earlyGameCount] ];
-    shuffleArray(finalTwoCandidates);
+    // 3. 前半プールをシャッフル
+    shuffleArray(earlyPool);
 
-    resultsQueue = [...earlyPrizes, ...finalTwoCandidates];
+    // 4. 結合 (前半プール + 最後の2枚)
+    resultsQueue = [...earlyPool, ...finalPair];
 }
 
 function shuffleArray(array) {
@@ -169,7 +174,7 @@ function generateCards(count) {
     grid.innerHTML = '';
     grid.className = 'card-grid';
     grid.classList.add(`grid-${count}`);
-    
+
     const currentLabels = [...allLabels];
     shuffleArray(currentLabels);
 
@@ -181,7 +186,7 @@ function generateCards(count) {
 
         card.innerHTML = `
             <div class="card-face card-front">
-                <div class="card-label">${currentLabels[i] || i+1}</div>
+                <div class="card-label">${currentLabels[i] || i + 1}</div>
             </div>
             <div class="card-face card-back"></div>
         `;
@@ -196,7 +201,7 @@ function handleCardClick(card) {
     clickSound.currentTime = 0; clickSound.play();
 
     const currentPrize = resultsQueue[clickCount];
-    
+
     const overlay = document.getElementById('drumroll-overlay');
     overlay.style.display = 'flex';
     drumrollSound.currentTime = 0; drumrollSound.play();
@@ -204,7 +209,7 @@ function handleCardClick(card) {
     const backFace = card.querySelector('.card-back');
     let textClass = `on-card-${currentPrize.type}`;
     backFace.innerHTML = `<div class="card-rank-text ${textClass}">${currentPrize.rankText}</div>`;
-    
+
     if (currentPrize.type === 'lose') {
         backFace.classList.add('rank-lose');
     } else {
@@ -232,18 +237,18 @@ function showResult(prize) {
 
     rankDiv.innerText = prize.rankText;
     subDiv.innerText = prize.sub;
-    rankDiv.className = ''; 
+    rankDiv.className = '';
 
     if (prize.type !== 'lose') {
         fanfareSound.currentTime = 0; fanfareSound.play();
         burstBg.style.opacity = '1';
-        
+
         flashOverlay.style.opacity = '1';
         setTimeout(() => { flashOverlay.style.opacity = '0'; }, 100);
 
         if (prize.type === '1') {
             rankDiv.classList.add('rank-1-text');
-            fireConfetti(0.3, 500); 
+            fireConfetti(0.3, 500);
             setTimeout(() => fireConfetti(0.7, 500), 400);
         } else {
             rankDiv.classList.add('rank-win-text');
